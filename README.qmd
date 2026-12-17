@@ -62,7 +62,13 @@ SimpleITK.foyer::install_simpleitk()
 ```{r data}
 library(img.matching)
 library(EBImage)
+```
 
+`moving` and `fixed` can be EBImage `Image` objects, (height x width)
+matrices, paths to tif or png files, or pyramidal
+[ImageArray](https://bioconductor.org/packages/ImageArray) objects. 
+
+```{r read}
 moving <- readImage(system.file("extdata", "nuclei.tif", package = "img.matching"))
 fixed <- rotate(moving, angle = 45)
 ```

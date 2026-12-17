@@ -14,7 +14,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# Introduction
+## Introduction
 
 ```{r setup}
 library(img.matching)
@@ -37,7 +37,7 @@ moving <- EBImage::readImage(
 fixed <- EBImage::rotate(moving, angle = 45)
 ```
 
-# SuperPoint
+## SuperPoint
 
 ```{r register}
 reg <- register_images(fixed = fixed, 
@@ -65,7 +65,7 @@ reg <- register_images(fixed = fixed,
                        device = "mps")
 ```
 
-# RoMa
+## RoMa
 
 ```{r roma}
 reg <- register_images(fixed = fixed,
@@ -74,7 +74,7 @@ reg <- register_images(fixed = fixed,
                        device = "cpu")
 ```
 
-# ImageArray inputs
+## ImageArray inputs
 
 Pyramidal images from the
 [ImageArray](https://bioconductor.org/packages/ImageArray) package can be
@@ -114,7 +114,7 @@ img_reg <- ImageArray::affine(x = moving_pyr,
 plot(as.raster(img_reg))
 ```
 
-# B-spline fine alignment
+## B-spline fine alignment
 
 The coarse (affine) alignment can be refined with a non-rigid
 B-spline registration, run with Elastix through the
