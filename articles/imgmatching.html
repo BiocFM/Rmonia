@@ -111,27 +111,60 @@
 <span>                       device <span class="op">=</span> <span class="st">"cpu"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="imagearray-inputs">ImageArray inputs<a class="anchor" aria-label="anchor" href="#imagearray-inputs"></a>
+</h2>
+<p>Pyramidal images from the <a href="https://bioconductor.org/packages/ImageArray" class="external-link">ImageArray</a>
+package can be registered at one of their lower-resolution levels,
+chosen with <code>level</code> for SIFT (SuperPoint and RoMa choose it
+themselves). The transformation is returned in the pixel coordinates of
+the full-resolution images. Install ImageArray from Bioconductor
+with:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"BiocManager"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"BiocManager"</span><span class="op">)</span></span>
+<span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu">install</span><span class="op">(</span><span class="st">"ImageArray"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/BIMSBbioinfo/ImageArray" class="external-link">ImageArray</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># pyramids of 3 levels, each half the size of the previous one</span></span>
+<span><span class="va">moving_pyr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ImageArray/man/ImageArray-methods.html" class="external-link">ImageArray</a></span><span class="op">(</span><span class="va">moving</span>, n.levels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">fixed_pyr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ImageArray/man/ImageArray-methods.html" class="external-link">ImageArray</a></span><span class="op">(</span><span class="va">fixed</span>, n.levels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># register level 2 of both images</span></span>
+<span><span class="va">reg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/register_images.html">register_images</a></span><span class="op">(</span>fixed <span class="op">=</span> <span class="va">fixed_pyr</span>,</span>
+<span>                       moving <span class="op">=</span> <span class="va">moving_pyr</span>,</span>
+<span>                       detector <span class="op">=</span> <span class="st">"sift"</span>,</span>
+<span>                       level <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># the transformation applies to the full-resolution images</span></span>
+<span><span class="va">img_reg</span> <span class="op">&lt;-</span> <span class="fu">ImageArray</span><span class="fu">::</span><span class="fu">affine</span><span class="op">(</span>x <span class="op">=</span> <span class="va">moving_pyr</span>,</span>
+<span>                              m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">transformation</span><span class="op">)</span>,</span>
+<span>                              output.dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>                              filter <span class="op">=</span> <span class="st">"bilinear"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/grDevices/as.raster.html" class="external-link">as.raster</a></span><span class="op">(</span><span class="va">img_reg</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="b-spline-fine-alignment">B-spline fine alignment<a class="anchor" aria-label="anchor" href="#b-spline-fine-alignment"></a>
 </h2>
 <p>The coarse (affine) alignment can be refined with a non-rigid
 B-spline registration, run with Elastix through the <a href="https://simpleitk.org" class="external-link">SimpleITK</a> package. Since SimpleITK is
 not on CRAN; install it from R-universe with:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"SimpleITK.foyer"</span>,</span>
 <span>                 repos <span class="op">=</span> <span class="st">"https://simpleitk.r-universe.dev"</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span>
 <span><span class="fu">SimpleITK.foyer</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SimpleITK.foyer/man/install_simpleitk.html" class="external-link">install_simpleitk</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/register_images.html">register_images</a></span><span class="op">(</span>fixed <span class="op">=</span> <span class="va">fixed</span>,</span>
 <span>                       moving <span class="op">=</span> <span class="va">moving</span>,</span>
 <span>                       detector <span class="op">=</span> <span class="st">"sift"</span>,</span>
 <span>                       fine_alignment <span class="op">=</span> <span class="st">"b-spline"</span><span class="op">)</span></span></code></pre></div>
 <p>Apply affine transformation with <code>EBImage</code> followed by an
 b-spline transformation.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">img_affine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/EBImage/man/spatial.html" class="external-link">affine</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">moving</span>,</span>
-<span>                     m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">transformation</span><span class="op">)</span>,</span>
-<span>                     output.dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, </span>
-<span>                     filter <span class="op">=</span> <span class="st">"bilinear"</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">img_affine</span> <span class="op">&lt;-</span> <span class="fu">EBImage</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/EBImage/man/spatial.html" class="external-link">affine</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">moving</span>,</span>
+<span>                              m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">transformation</span><span class="op">)</span>,</span>
+<span>                              output.dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>                              filter <span class="op">=</span> <span class="st">"bilinear"</span><span class="op">)</span></span>
 <span><span class="va">img_bspline</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bspline.html">bspline</a></span><span class="op">(</span><span class="va">img_affine</span>, <span class="va">reg</span><span class="op">$</span><span class="va">bspline_transformation</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># visualize</span></span>

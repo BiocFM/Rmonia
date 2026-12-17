@@ -58,6 +58,8 @@ alignment can be performed using a non-rigid B-spline registration
 <span>  transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"affine"</span>, <span class="st">"homography"</span><span class="op">)</span>,</span>
 <span>  fine_alignment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"b-spline"</span><span class="op">)</span>,</span>
 <span>  max_keypoints <span class="op">=</span> <span class="fl">20000</span>,</span>
+<span>  input_size <span class="op">=</span> <span class="fl">2048</span>,</span>
+<span>  level <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  model_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  device <span class="op">=</span> <span class="st">"cpu"</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -69,7 +71,9 @@ alignment can be performed using a non-rigid B-spline registration
 
 
 <dl><dt id="arg-moving-fixed">moving, fixed<a class="anchor" aria-label="anchor" href="#arg-moving-fixed"></a></dt>
-<dd><p>an object of Image class</p></dd>
+<dd><p>The images: EBImage <code>Image</code> objects, (height x width)
+matrices, paths to tif or png files, or <code>ImageArray</code> objects (pyramidal
+images, see the section on them below).</p></dd>
 
 
 <dt id="arg-detector">detector<a class="anchor" aria-label="anchor" href="#arg-detector"></a></dt>
@@ -91,6 +95,19 @@ mutual information). Needs the 'SimpleITK' package, see Details.</p></dd>
 
 <dt id="arg-max-keypoints">max_keypoints<a class="anchor" aria-label="anchor" href="#arg-max-keypoints"></a></dt>
 <dd><p>the number of keypoints for SIFT</p></dd>
+
+
+<dt id="arg-input-size">input_size<a class="anchor" aria-label="anchor" href="#arg-input-size"></a></dt>
+<dd><p>SuperPoint only: images whose longer side is larger than
+this are shrunk to it before detection (default 2048). Ignored, with a
+warning, for the other detectors.</p></dd>
+
+
+<dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
+<dd><p>The level of <code>ImageArray</code> inputs to register, one
+number for both images or two, <code>c(moving, fixed)</code>. Defaults to 1, the full
+resolution. The <code>level</code> argument is used for SIFT only, and ignored for
+other methods.</p></dd>
 
 
 <dt id="arg-model-path">model_path<a class="anchor" aria-label="anchor" href="#arg-model-path"></a></dt>
@@ -116,6 +133,16 @@ includes Elastix). It is not on CRAN; install it from R-universe with</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"SimpleITK.foyer"</span>,</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>                 <span class="at">repos =</span> <span class="st">"https://simpleitk.r-universe.dev"</span>, <span class="at">type =</span> <span class="st">"source"</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>SimpleITK.foyer<span class="sc">::</span><span class="fu">install_simpleitk</span>()</span></code></pre><p></p></div>
+    </div>
+    <div class="section level2">
+    <h2 id="imagearray-inputs">ImageArray inputs<a class="anchor" aria-label="anchor" href="#imagearray-inputs"></a></h2>
+
+
+<p>An <code>ImageArray</code> (from the Bioconductor package 'ImageArray') holds an image at
+several resolutions, its levels. Only one level of each image is loaded into
+memory and registered: for SIFT the one given by <code>level</code>; for SuperPoint and
+RoMa the one whose longer side is closest, on a log scale, to the size the
+detector shrinks images to (<code>input_size</code> for SuperPoint, 864 pixels for RoMa).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

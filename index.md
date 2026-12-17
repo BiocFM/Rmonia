@@ -49,6 +49,13 @@ SimpleITK.foyer::install_simpleitk()
 
 library(img.matching)
 library(EBImage)
+```
+
+`moving` and `fixed` can be EBImage `Image` objects, (height x width)
+matrices, paths to tif or png files, or pyramidal
+[ImageArray](https://bioconductor.org/packages/ImageArray) objects.
+
+``` r
 
 moving <- readImage(system.file("extdata", "nuclei.tif", package = "img.matching"))
 fixed <- rotate(moving, angle = 45)
@@ -64,7 +71,7 @@ reg <- register_images(moving = moving,
 #> 
 #> ===== SuperPoint =====
 #> n_keypoints1 n_keypoints2    n_matches    n_inliers inlier_ratio  runtime_sec 
-#>  739.0000000  752.0000000   99.0000000   81.0000000    0.8181818    1.1813696 
+#>  739.0000000  752.0000000   99.0000000   81.0000000    0.8181818    1.1633872 
 #> 
 #>  ===== Transformation =====
 #> Transformation:

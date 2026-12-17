@@ -61,6 +61,44 @@ reg <- register_images(fixed = fixed,
                        device = "cpu")
 ```
 
+## ImageArray inputs
+
+Pyramidal images from the
+[ImageArray](https://bioconductor.org/packages/ImageArray) package can
+be registered at one of their lower-resolution levels, chosen with
+`level` for SIFT (SuperPoint and RoMa choose it themselves). The
+transformation is returned in the pixel coordinates of the
+full-resolution images. Install ImageArray from Bioconductor with:
+
+``` r
+
+if (!requireNamespace("BiocManager", quietly = TRUE))
+  install.packages("BiocManager")
+BiocManager::install("ImageArray")
+```
+
+``` r
+
+library(ImageArray)
+
+# pyramids of 3 levels, each half the size of the previous one
+moving_pyr <- ImageArray(moving, n.levels = 3)
+fixed_pyr <- ImageArray(fixed, n.levels = 3)
+
+# register level 2 of both images
+reg <- register_images(fixed = fixed_pyr,
+                       moving = moving_pyr,
+                       detector = "sift",
+                       level = 2)
+
+# the transformation applies to the full-resolution images
+img_reg <- ImageArray::affine(x = moving_pyr,
+                              m = t(reg$transformation),
+                              output.dim = dim(fixed)[1:2],
+                              filter = "bilinear")
+plot(as.raster(img_reg))
+```
+
 ## B-spline fine alignment
 
 The coarse (affine) alignment can be refined with a non-rigid B-spline
@@ -88,10 +126,10 @@ transformation.
 
 ``` r
 
-img_affine <- affine(x = moving,
-                     m = t(reg$transformation),
-                     output.dim = dim(fixed)[1:2], 
-                     filter = "bilinear")
+img_affine <- EBImage::affine(x = moving,
+                              m = t(reg$transformation),
+                              output.dim = dim(fixed)[1:2],
+                              filter = "bilinear")
 img_bspline <- bspline(img_affine, reg$bspline_transformation, verbose = TRUE)
 
 # visualize

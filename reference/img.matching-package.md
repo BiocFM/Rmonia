@@ -7,7 +7,10 @@ learned keypoints and descriptors from 'SuperPoint' (DeTone et al.,
 2018), or with the dense deep learning matcher 'RoMa' (Edstedt et al.,
 2024). The deep learning methods run on 'LibTorch' via the 'torch'
 package. Alignments can be refined with non-rigid B-spline registration
-using 'Elastix' through 'SimpleITK'.
+using 'Elastix' through 'SimpleITK'. The optional 'SimpleITK' package is
+not on CRAN or Bioconductor; it can be installed with
+install_simpleitk() from the 'SimpleITK.foyer' package, available at
+<https://simpleitk.r-universe.dev>.
 
 ## See also
 

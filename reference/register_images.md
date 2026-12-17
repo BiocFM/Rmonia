@@ -15,6 +15,8 @@ register_images(
   transformation = c("affine", "homography"),
   fine_alignment = c("none", "b-spline"),
   max_keypoints = 20000,
+  input_size = 2048,
+  level = NULL,
   model_path = NULL,
   device = "cpu",
   verbose = FALSE
@@ -25,7 +27,9 @@ register_images(
 
 - moving, fixed:
 
-  an object of Image class
+  The images: EBImage `Image` objects, (height x width) matrices, paths
+  to tif or png files, or `ImageArray` objects (pyramidal images, see
+  the section on them below).
 
 - detector:
 
@@ -47,6 +51,19 @@ register_images(
 - max_keypoints:
 
   the number of keypoints for SIFT
+
+- input_size:
+
+  SuperPoint only: images whose longer side is larger than this are
+  shrunk to it before detection (default 2048). Ignored, with a warning,
+  for the other detectors.
+
+- level:
+
+  The level of `ImageArray` inputs to register, one number for both
+  images or two, `c(moving, fixed)`. Defaults to 1, the full resolution.
+  The `level` argument is used for SIFT only, and ignored for other
+  methods.
 
 - model_path:
 
@@ -74,3 +91,12 @@ with
     install.packages("SimpleITK.foyer",
                      repos = "https://simpleitk.r-universe.dev", type = "source")
     SimpleITK.foyer::install_simpleitk()
+
+## ImageArray inputs
+
+An `ImageArray` (from the Bioconductor package 'ImageArray') holds an
+image at several resolutions, its levels. Only one level of each image
+is loaded into memory and registered: for SIFT the one given by `level`;
+for SuperPoint and RoMa the one whose longer side is closest, on a log
+scale, to the size the detector shrinks images to (`input_size` for
+SuperPoint, 864 pixels for RoMa).
