@@ -5,7 +5,9 @@
 #' alignment can be performed using a non-rigid B-spline registration
 #' (see `fine_alignment`).
 #'
-#' @param moving,fixed an object of Image class
+#' @param moving,fixed The images: EBImage `Image` objects, (height x width)
+#'   matrices, paths to tif or png files, or `ImageArray` objects (pyramidal
+#'   images, see the section on them below).
 #' @param detector Keypoint detector: `"sift"`, `"superpoint"` or `"roma"`.
 #' @param transformation Coarse transformation estimated from the matches:
 #'   `"affine"` or `"homography"`. A `"homography"` cannot be combined with
@@ -18,6 +20,10 @@
 #' @param input_size SuperPoint only: images whose longer side is larger than
 #'   this are shrunk to it before detection (default 2048). Ignored, with a
 #'   warning, for the other detectors.
+#' @param level The level of `ImageArray` inputs to register, one
+#'   number for both images or two, `c(moving, fixed)`. Defaults to 1, the full
+#'   resolution. The `level` argument is used for SIFT only, and ignored for
+#'   other methods.
 #' @param model_path the path to the scripted model, if not provided, the default model will be used.
 #' @param device device
 #' @param verbose verbose
@@ -31,6 +37,13 @@
 #' SimpleITK.foyer::install_simpleitk()
 #' ```
 #'
+#' @section ImageArray inputs:
+#' An `ImageArray` (from the Bioconductor package 'ImageArray') holds an image at
+#' several resolutions, its levels. Only one level of each image is loaded into
+#' memory and registered: for SIFT the one given by `level`; for SuperPoint and
+#' RoMa the one whose longer side is closest, on a log scale, to the size the
+#' detector shrinks images to (`input_size` for SuperPoint, 864 pixels for RoMa).
+#'
 #' @importFrom hfhub hub_download
 #'
 #' @return A list with the transformations
@@ -42,6 +55,7 @@ register_images <- function(moving, fixed,
                             fine_alignment = c("none", "b-spline"),
                             max_keypoints = 20000,
                             input_size = 2048,
+                            level = NULL,
                             model_path = NULL,
                             device = "cpu",
                             verbose = FALSE){
@@ -57,6 +71,10 @@ register_images <- function(moving, fixed,
             call. = FALSE)
   }
 
+  # the level to register of ImageArray inputs (NA for other inputs)
+  level <- .choose_levels(list(moving = moving, fixed = fixed), detector,
+                          level = level, input_size = input_size)
+
   # check coarse-to-fine transformations
   if (fine_alignment == "b-spline") {
     # the coarse warp of the B-spline step is an affine (2 x 3) transformation
@@ -65,13 +83,20 @@ register_images <- function(moving, fixed,
            "not a homography. Use transformation = \"affine\".", call. = FALSE)
     }
 
+    # the B-spline step runs on the registered images, so they must be full size
+    if (any(level > 1L, na.rm = TRUE)) {
+      stop("fine_alignment = \"b-spline\" needs level 1 of ImageArray inputs, but ",
+           "level ", max(level, na.rm = TRUE), " is registered. Use ",
+           "detector = \"sift\" with level = 1.", call. = FALSE)
+    }
+
     # check SimpleITK
     .check_simpleitk()
   }
 
-  # convert to grayscale
-  imgm <- as_gray(moving)
-  imgf <- as_gray(fixed)
+  # convert to grayscale ('level' is used by ImageArray inputs, ignored by others)
+  imgm <- as_gray(moving, level = level[["moving"]])
+  imgf <- as_gray(fixed, level = level[["fixed"]])
 
   # show method
   show_result <- function(name, res) {
@@ -90,7 +115,6 @@ register_images <- function(moving, fixed,
                               image2 = imgf,
                               parameters = list(detection = "SIFT",
                                                 transformation = transformation))
-    show_result("SIFT", res)
   } else if(detector == "superpoint"){
     if(is.null(model_path)){
       message("Using default SuperPoint model from 'biocfm/img.matching' at HuggingFace!")
@@ -103,7 +127,6 @@ register_images <- function(moving, fixed,
                         model_path = model_path,
                         device = device,
                         input_size = input_size))
-    show_result("SuperPoint", res)
   } else if(detector == "roma"){
     if(is.null(model_path)){
       message("Using default RoMa model from 'biocfm/img.matching' at HuggingFace!")
@@ -117,10 +140,21 @@ register_images <- function(moving, fixed,
       parameters = list(detection  = "RoMa",
                         model_path = model_path,
                         device = device))
-    show_result("RoMa", res)
   } else{
     stop("Detector is invalid. Choose either superpoint or sift")
   }
+
+  # ImageArray inputs: from the registered levels to the full-resolution images
+  if (any(!is.na(level))) {
+    scale_of <- function(x, k) if (is.na(k)) c(x = 1, y = 1) else .level_scale(x, k)
+    scale_moving <- scale_of(moving, level[["moving"]])
+    scale_fixed <- scale_of(fixed, level[["fixed"]])
+    if (any(c(scale_moving, scale_fixed) != 1)) {
+      res <- .rescale_transformation_matrix(res, scale_moving, scale_fixed)
+    }
+    res$level <- level
+  }
+  show_result(c(sift = "SIFT", superpoint = "SuperPoint", roma = "RoMa")[[detector]], res)
 
   if (fine_alignment == "b-spline") {
     coarse <- EBImage::affine(x = EBImage::Image(t(imgm)),

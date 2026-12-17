@@ -11,13 +11,17 @@ register_images(
   transformation = c("affine", "homography"),
   fine_alignment = c("none", "b-spline"),
   max_keypoints = 20000,
+  input_size = 2048,
+  level = NULL,
   model_path = NULL,
   device = "cpu",
   verbose = FALSE
 )
 }
 \arguments{
-\item{moving, fixed}{an object of Image class}
+\item{moving, fixed}{The images: EBImage \code{Image} objects, (height x width)
+matrices, paths to tif or png files, or \code{ImageArray} objects (pyramidal
+images, see the section on them below).}
 
 \item{detector}{Keypoint detector: \code{"sift"}, \code{"superpoint"} or \code{"roma"}.}
 
@@ -31,6 +35,15 @@ the coarse-aligned \code{moving} image to \code{fixed} with Elastix (multi-resol
 mutual information). Needs the 'SimpleITK' package, see Details.}
 
 \item{max_keypoints}{the number of keypoints for SIFT}
+
+\item{input_size}{SuperPoint only: images whose longer side is larger than
+this are shrunk to it before detection (default 2048). Ignored, with a
+warning, for the other detectors.}
+
+\item{level}{The level of \code{ImageArray} inputs to register, one
+number for both images or two, \code{c(moving, fixed)}. Defaults to 1, the full
+resolution. The \code{level} argument is used for SIFT only, and ignored for
+other methods.}
 
 \item{model_path}{the path to the scripted model, if not provided, the default model will be used.}
 
@@ -56,3 +69,12 @@ includes Elastix). It is not on CRAN; install it from R-universe with
 SimpleITK.foyer::install_simpleitk()
 }\if{html}{\out{</div>}}
 }
+\section{ImageArray inputs}{
+
+An \code{ImageArray} (from the Bioconductor package 'ImageArray') holds an image at
+several resolutions, its levels. Only one level of each image is loaded into
+memory and registered: for SIFT the one given by \code{level}; for SuperPoint and
+RoMa the one whose longer side is closest, on a log scale, to the size the
+detector shrinks images to (\code{input_size} for SuperPoint, 864 pixels for RoMa).
+}
+

@@ -38,6 +38,7 @@ Imports:
 Suggests:
     png,
     ijtiff,
+    ImageArray,
     knitr,
     rmarkdown,
     SimpleITK,
@@ -54,6 +55,7 @@ Collate:
     'RcppExports.R'
     'as_gray.R'
     'fine_alignment.R'
+    'imagearray.R'
     'img.matching-package.R'
     'register_images.R'
     'zzz.R'

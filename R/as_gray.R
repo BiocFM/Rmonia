@@ -66,6 +66,39 @@ setMethod("as_gray", "character", function(x, channel = 1, ...) {
   }
 })
 
+# 'ImageArray' is only suggested: naming the class with its package defines the
+# method without the class being available (no "no definition for class" note).
+# Only the given level is loaded into memory. Channels (a 'c' axis) are converted
+# to gray as for other images; any z or t axis must have a single plane.
+setMethod("as_gray", methods::className("ImageArray", "ImageArray"),
+          function(x, level = 1, ...) {
+  .check_imagearray()
+  if (!is.numeric(level) || length(level) != 1L || is.na(level) || level < 1 ||
+      level != round(level) || level > length(x)) {
+    stop("'level' must be a whole number from 1 to ", length(x),
+         ", the number of levels of the ImageArray.", call. = FALSE)
+  }
+  ax <- ImageArray::axes(x)
+  arr <- ImageArray::realize(x, level = level)
+  d <- stats::setNames(dim(arr), ax)
+  other <- setdiff(ax, c("y", "x", "c"))
+  several <- other[d[other] > 1L]
+  if (length(several) > 0L) {
+    stop("ImageArray inputs must have a single plane along the ",
+         paste(several, collapse = " and "), if (length(several) > 1L) " axes" else " axis",
+         "; select one with ImageArray::crop() first.", call. = FALSE)
+  }
+  if ("c" %in% ax && d[["c"]] > 4L) {
+    stop("The ImageArray has ", d[["c"]], " channels; select the one to register ",
+         "with ImageArray::crop(), e.g. crop(x, index = list(c = 1)).", call. = FALSE)
+  }
+  keep <- intersect(c("y", "x", "c"), ax)
+  arr <- aperm(arr, c(match(keep, ax), match(other, ax)))
+  dim(arr) <- unname(d[keep])
+  storage.mode(arr) <- "double"
+  if (length(keep) == 3L) .channels_to_gray(arr) else arr
+})
+
 #' @noRd
 .read_tif_gray <- function(path, channel) {
   if (!requireNamespace("ijtiff", quietly = TRUE))

@@ -8,15 +8,21 @@ as_gray(x, ...)
 }
 \arguments{
 \item{x}{An image: a matrix (taken to be height x width already), an EBImage
-\code{Image} (stored as width x height, so it is transposed), or the path to a tif
-or png file.}
+\code{Image} (stored as width x height, so it is transposed), the path to a tif
+or png file, or an \code{ImageArray} (a pyramidal image from the 'ImageArray'
+package).}
 
-\item{...}{Passed to methods (e.g. \code{channel}).
+\item{...}{Passed to methods (e.g. \code{channel} or \code{level}).
 \code{channel} (default 1) picks the plane to use from an image with several
 gray channels or frames: an EBImage \code{Image} in \code{Grayscale} mode with a third
 dimension, or a multi-channel or multi-page tif. It is not used for colour
 images, which are converted to gray, nor for png files. Values are not
-rescaled, so a 16 bit tif keeps its 0-65535 range.}
+rescaled, so a 16 bit tif keeps its 0-65535 range.
+\code{level} (default 1, the full resolution) picks the level of an \code{ImageArray};
+only that level is loaded into memory. Its channels (a \code{c} axis) are
+treated as an array's: 1 or 2 (gray, gray + alpha) give the first, 3 or 4
+(RGB, RGBA) are converted to gray. Any \code{z} or \code{t} axis must have a single
+plane.}
 }
 \description{
 Internal converter used by \code{\link[=register_images]{register_images()}}. Returns a grayscale
