@@ -133,7 +133,7 @@ sitk_to_matrix <- function(img) {
   .check_simpleitk()
 
   # fine: Elastix writes its files to an output directory, so give it a fresh one
-  outdir <- tempfile("img_matching_elastix_")
+  outdir <- tempfile("Rmonia_elastix_")
   dir.create(outdir)
   on.exit(unlink(outdir, recursive = TRUE), add = TRUE)
   elx <- SimpleITK::ElastixImageFilter()
@@ -143,7 +143,7 @@ sitk_to_matrix <- function(img) {
   elx$SetFixedImage(fixed)
   elx$SetMovingImage(moving)
   elx$SetParameterMap(elx$ReadParameterFile(
-    system.file("extdata", "bspline_map.txt", package = "img.matching", mustWork = TRUE)
+    system.file("extdata", "bspline_map.txt", package = "Rmonia", mustWork = TRUE)
   ))
   aligned <- tryCatch(
     elx$Execute(),
@@ -210,7 +210,7 @@ bspline <- function(image, parameters, verbose = TRUE) {
 
 #' @noRd
 .bspline_channel <- function(image, parameters, verbose) {
-  outdir <- tempfile("img_matching_transformix_")
+  outdir <- tempfile("Rmonia_transformix_")
   dir.create(outdir)
   on.exit(unlink(outdir, recursive = TRUE), add = TRUE)
 

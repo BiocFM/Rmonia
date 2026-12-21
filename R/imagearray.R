@@ -84,20 +84,20 @@
 # 'level' of an ImageArray to read in C++ with Rcppz5, as list(path, axes), or
 # NULL to realize it in R. It is read in C++ if it is a zarr array in a local
 # store with no delayed operation on top (a ZarrArray holds only its seed, so a
-# crop, for example, makes it a plain DelayedArray), img.matching was built with
+# crop, for example, makes it a plain DelayedArray), Rmonia was built with
 # Rcppz5 (see src/zarr.cpp) and Rcppz5 is installed, and
-# options(img.matching.rcppz5 = FALSE) has not turned this off.
+# options(Rmonia.rcppz5 = FALSE) has not turned this off.
 #' @noRd
 .zarr_level <- function(x, level) {
   lvl <- x[[level]]
-  if (!methods::is(lvl, "ZarrArray") || !isTRUE(getOption("img.matching.rcppz5", TRUE))) {
+  if (!methods::is(lvl, "ZarrArray") || !isTRUE(getOption("Rmonia.rcppz5", TRUE))) {
     return(NULL)
   }
   if (!rcppz5_built_cpp()) {
     if (!isTRUE(.zarr_note$shown) && requireNamespace("Rcppz5", quietly = TRUE)) {
       .zarr_note$shown <- TRUE
-      message("img.matching was installed without Rcppz5, so it reads zarr-backed ",
-              "ImageArray levels in R. Reinstall img.matching to read them in C++, ",
+      message("Rmonia was installed without Rcppz5, so it reads zarr-backed ",
+              "ImageArray levels in R. Reinstall Rmonia to read them in C++, ",
               "faster and with less memory.")
     }
     return(NULL)

@@ -22,5 +22,5 @@ if (!requireNamespace("SimpleITK", quietly = TRUE) &&
   )
 }
 
-library(img.matching)
-test_check("img.matching")
+library(Rmonia)
+test_check("Rmonia")

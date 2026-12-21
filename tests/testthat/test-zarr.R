@@ -1,7 +1,7 @@
 # Levels of zarr-backed ImageArray inputs, read in C++ with Rcppz5.
 skip_if_not_installed("ImageArray")
 skip_if_not_installed("Rcppz5")
-skip_if_not(rcppz5_built_cpp(), "img.matching was built without Rcppz5")
+skip_if_not(rcppz5_built_cpp(), "Rmonia was built without Rcppz5")
 
 img <- nuclei_image()[1:360, 1:240]                        # 360 wide x 240 high
 ref <- EBImage::rotate(img, angle = 30, bg.col = 0)
@@ -53,7 +53,7 @@ test_that("zarr levels read in C++ are the images read in R", {
 test_that("levels with delayed operations, in memory or with the option off are read in R", {
   z <- zarr_pyramid(img)
   expect_type(.zarr_level(z, 1), "list")
-  old <- options(img.matching.rcppz5 = FALSE)
+  old <- options(Rmonia.rcppz5 = FALSE)
   expect_null(.zarr_level(z, 1))
   options(old)
   expect_null(.zarr_level(ImageArray::ImageArray(img, n.levels = 2), 1))
@@ -73,7 +73,7 @@ test_that("without Rcppz5 at build time, zarr levels are read in R, with a note"
   old <- .zarr_note$shown
   on.exit(.zarr_note$shown <- old, add = TRUE)
   .zarr_note$shown <- NULL
-  expect_message(expect_null(.zarr_level(z, 1)), "Reinstall img.matching")
+  expect_message(expect_null(.zarr_level(z, 1)), "Reinstall Rmonia")
   expect_silent(expect_null(.zarr_level(z, 1)))              # only once a session
   expect_identical(.as_image_data(z, level = 1), .as_image_data(img))
 })

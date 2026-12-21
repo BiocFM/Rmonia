@@ -36,7 +36,7 @@ knitr::opts_chunk$set(eval = imagearray_ok)
 ```
 
 ```{r setup}
-library(img.matching)
+library(Rmonia)
 library(ImageArray)
 ```
 
@@ -53,7 +53,7 @@ when they are needed, for example to plot a crop of the image.
 Pyramidal images from ImageArray can be registered at one of their
 lower-resolution levels, chosen with `level` for SIFT (SuperPoint and RoMa
 choose it themselves). The transformation is returned in the pixel
-coordinates of the full-resolution images. See `vignette("imgmatching")` for
+coordinates of the full-resolution images. See `vignette("Rmonia")` for
 a small example.
 
 ## OME-Zarr

@@ -76,10 +76,10 @@ Other registration tools do the same:
 | VALIS         | `max_non_rigid_registration_dim_px`, longest side (default 2048)             | upsamples the displacement field and scales its vectors      |
 | DeeperHistReg | `initial_resolution`, shorter side (default 2048)                            | upsamples the displacement field                             |
 | wsireg        | `downsampling`, a whole factor                                               | none needed: Elastix works in physical units (µm)            |
-| img.matching  | `bspline_size`, longest side (default 2048)                                  | none needed: Elastix works in full-resolution pixel units    |
+| Rmonia        | `bspline_size`, longest side (default 2048)                                  | none needed: Elastix works in full-resolution pixel units    |
 
 Upsampling a displacement field is an approximation, and a full-resolution
-field takes 8 bytes per pixel. img.matching takes wsireg's approach instead,
+field takes 8 bytes per pixel. Rmonia takes wsireg's approach instead,
 with full-resolution pixels as the physical unit.
 
 ## The size the B-spline is fitted on: `bspline_size`

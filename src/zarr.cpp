@@ -4,11 +4,11 @@
 #if defined(__has_include)
 #  if __has_include(<Rcppz5/c_api.h>)
 #    include <Rcppz5/c_api.h>
-#    define IMG_MATCHING_RCPPZ5 1
+#    define RMONIA_RCPPZ5 1
 #  endif
 #endif
 
-#ifdef IMG_MATCHING_RCPPZ5
+#ifdef RMONIA_RCPPZ5
 
 #include <cstdint>
 #include <memory>
@@ -19,9 +19,9 @@ cv::Mat readZarrLevel(const std::string& path, const std::vector<std::string>& a
     Rcpp::Environment::namespace_env("Rcppz5");
     const Rcppz5_api* api = Rcppz5_load_api();
     if (api == nullptr) {
-        Rcpp::stop("The installed Rcppz5 is older than this img.matching needs. Update "
+        Rcpp::stop("The installed Rcppz5 is older than this Rmonia needs. Update "
                    "it, or read ImageArray levels in R with "
-                   "options(img.matching.rcppz5 = FALSE).");
+                   "options(Rmonia.rcppz5 = FALSE).");
     }
 
     char err[1024] = "";
@@ -81,8 +81,8 @@ cv::Mat readZarrLevel(const std::string& path, const std::vector<std::string>& a
 cv::Mat readZarrLevel(const std::string&, const std::vector<std::string>&,
                       const std::string&)
 {
-    Rcpp::stop("img.matching was built without Rcppz5, so it cannot read zarr arrays "
-               "in C++. Install Rcppz5, then reinstall img.matching.");
+    Rcpp::stop("Rmonia was built without Rcppz5, so it cannot read zarr arrays "
+               "in C++. Install Rcppz5, then reinstall Rmonia.");
 }
 
 #endif
@@ -90,7 +90,7 @@ cv::Mat readZarrLevel(const std::string&, const std::vector<std::string>&,
 // [[Rcpp::export]]
 bool rcppz5_built_cpp()
 {
-#ifdef IMG_MATCHING_RCPPZ5
+#ifdef RMONIA_RCPPZ5
     return true;
 #else
     return false;

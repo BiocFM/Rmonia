@@ -2,9 +2,9 @@
 
 <!-- README.md is generated from README.qmd. Please edit that file -->
 
-# img.matching
+# Rmonia
 
-`img.matching` registers pairs of images in R: it estimates the affine
+`Rmonia` registers pairs of images in R: it estimates the affine
 transformation (or homography) that aligns a *moving* image to a *fixed*
 one from keypoints matched with SIFT ([Lowe
 2004](https://doi.org/10.1023/B:VISI.0000029664.99615.94)) through
@@ -34,7 +34,7 @@ al. 2021](https://doi.org/10.1038/s41592-021-01326-w)).
 ## Installation
 
 ``` r
-# img.matching needs the OpenCV system library to build, e.g.
+# Rmonia needs the OpenCV system library to build, e.g.
 #   macOS: brew install opencv
 #   Debian/Ubuntu: sudo apt install libopencv-dev
 #   Fedora/RHEL: sudo dnf install opencv-devel
@@ -57,11 +57,11 @@ if (!requireNamespace("SimpleITK", quietly = TRUE)) {
 ## Usage
 
 ``` r
-library(img.matching)
+library(Rmonia)
 library(EBImage)
 
 # read images
-moving <- readImage(system.file("extdata", "nuclei.tif", package = "img.matching"))
+moving <- readImage(system.file("extdata", "nuclei.tif", package = "Rmonia"))
 fixed <- rotate(moving, angle = 45)
 
 # coarse-to-fine alignment with:
@@ -94,6 +94,6 @@ plot(aligned)
 
 <img src="man/figures/README-align-1.png" style="width:100.0%" />
 
-See `vignette("imgmatching")` for more examples, `vignette("omezarr")`
+See `vignette("Rmonia")` for more examples, `vignette("omezarr")`
 for OME-Zarr images and `vignette("bspline")` for B-spline fine
 alignment.

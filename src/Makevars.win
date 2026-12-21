@@ -1,4 +1,4 @@
-# Makevars.win for img.matching (Windows, Rtools)
+# Makevars.win for Rmonia (Windows, Rtools)
 # Part 1: OpenCV  -- adapted from ropensci/opencv (Rtools pkg-config or tools/winlibs.R)
 # LibTorch is NOT linked: it is used through R torch's Lantern C API
 # (LinkingTo: torch provides lantern/lantern.h, see src/torch_lantern.cpp)

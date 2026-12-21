@@ -1,5 +1,5 @@
 ---
-title: "img.matching"
+title: "Rmonia"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{my-vignette}
@@ -17,7 +17,7 @@ knitr::opts_chunk$set(
 ## Introduction
 
 ```{r setup}
-library(img.matching)
+library(Rmonia)
 library(EBImage)
 ```
 
@@ -30,7 +30,7 @@ knitr::opts_chunk$set(eval = torch_ok)
 ```{r data}
 # image
 moving <- EBImage::readImage(
-  system.file("extdata", "nuclei.tif", package = "img.matching") 
+  system.file("extdata", "nuclei.tif", package = "Rmonia") 
 )
 
 # create fixed image

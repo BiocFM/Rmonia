@@ -1,9 +1,9 @@
 # Benchmark: levels of zarr-backed ImageArray inputs read in C++ with Rcppz5,
-# against realized in R (options(img.matching.rcppz5 = FALSE)).
+# against realized in R (options(Rmonia.rcppz5 = FALSE)).
 #
 #   Rscript dev/benchmark_zarr.R [work dir] [repetitions]
 #
-# Needs img.matching (installed, not load_all()), ImageArray and Rcppz5. Writes
+# Needs Rmonia (installed, not load_all()), ImageArray and Rcppz5. Writes
 # two pairs of zarr-backed ImageArrays (moving, fixed) into the work dir (about
 # 3 GB), then runs every measurement in a new R process, so that its peak
 # resident memory, from /usr/bin/time, is its own. Results are written to
@@ -41,22 +41,22 @@ make_dataset <- function(dir, name, spec) {
 # --- one measurement, in its own process -----------------------------------------
 worker <- function(mode, dir, dataset, reader, level, detector) {
   suppressPackageStartupMessages({
-    library(img.matching)
+    library(Rmonia)
     loadNamespace("ImageArray")
     loadNamespace("Rcppz5")
   })
-  options(img.matching.rcppz5 = reader == "cpp")
+  options(Rmonia.rcppz5 = reader == "cpp")
   moving <- readRDS(file.path(dir, paste0(dataset, "_moving.rds")))
   fixed <- readRDS(file.path(dir, paste0(dataset, "_fixed.rds")))
   level <- if (level == "auto") NULL else as.integer(level)
   if (mode == "register") {
-    img.matching:::ensure_lantern()
+    Rmonia:::ensure_lantern()
     utils::capture.output(elapsed <- system.time(
       res <- suppressMessages(register_images(moving, fixed, detector = detector, level = level))
     )[["elapsed"]])
     cat("RESULT", elapsed, res$stats$runtime_sec, res$stats$n_inliers, "\n")
   } else if (mode == "baseline") {
-    img.matching:::ensure_lantern()
+    Rmonia:::ensure_lantern()
     cat("RESULT", NA, NA, NA, "\n")
   }
 }
