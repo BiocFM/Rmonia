@@ -2,9 +2,9 @@
 
 <!-- README.md is generated from README.qmd. Please edit that file -->
 
-# img.matching
+# Rmonia
 
-`img.matching` registers pairs of images in R. It estimates the
+`Rmonia` registers pairs of images in R. It estimates the
 geometric transformation that aligns a *moving* image to a *fixed* one,
 in two steps:
 
@@ -48,7 +48,7 @@ SimpleITK.foyer::install_simpleitk()
 ## Usage
 
 ``` r
-library(img.matching)
+library(Rmonia)
 library(EBImage)
 ```
 
@@ -57,7 +57,7 @@ matrices, paths to tif or png files, or pyramidal
 [ImageArray](https://bioconductor.org/packages/ImageArray) objects.
 
 ``` r
-moving <- readImage(system.file("extdata", "nuclei.tif", package = "img.matching"))
+moving <- readImage(system.file("extdata", "nuclei.tif", package = "Rmonia"))
 fixed <- rotate(moving, angle = 45)
 ```
 
@@ -109,4 +109,4 @@ aligned <- affine(moving, m = t(reg$transformation),
 refined <- bspline(aligned, reg$bspline_transformation)
 ```
 
-See `vignette("imgmatching")` for more details.
+See `vignette("Rmonia")` for more details.

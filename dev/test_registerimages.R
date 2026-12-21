@@ -1,6 +1,6 @@
 # test_registerimages.R
-# Registers two DLPFC Visium images with SIFT and with SuperPoint via img.matching.
-# Run from the package folder (C:/rPackage/img.matching).
+# Registers two DLPFC Visium images with SIFT and with SuperPoint via Rmonia.
+# Run from the package folder (C:/rPackage/Rmonia).
 
 # install.packages("png")   # once, if missing
 library(png)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# configure for img.matching (Linux / macOS)
+# configure for Rmonia (Linux / macOS)
 # Part 1: OpenCV  -- adapted from ropensci/opencv (Jeroen Ooms' anticonf script)
 # LibTorch is NOT linked: it is used through R torch's Lantern C API
 # (LinkingTo: torch provides lantern/lantern.h). The OpenCV flags are written into src/Makevars (from src/Makevars.in).

@@ -1,6 +1,6 @@
 # Shared fixtures: the bundled nuclei image, and a copy rotated by 45 degrees.
 nuclei_path <- function() {
-  system.file("extdata", "nuclei.tif", package = "img.matching")
+  system.file("extdata", "nuclei.tif", package = "Rmonia")
 }
 
 nuclei_image <- function() {

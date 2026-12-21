@@ -5,7 +5,7 @@
 #' @importFrom Rcpp sourceCpp
 #' @importFrom torch torch_is_installed
 #' @importFrom methods setGeneric setMethod setOldClass
-#' @useDynLib img.matching, .registration = TRUE
+#' @useDynLib Rmonia, .registration = TRUE
 ## usethis namespace: end
 
 ## mockable bindings: start

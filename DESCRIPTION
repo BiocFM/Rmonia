@@ -1,4 +1,4 @@
-Package: img.matching
+Package: Rmonia
 Title: A deep learning powered image registration tool
 Version: 0.1.0
 Authors@R: c(
@@ -56,6 +56,6 @@ Collate:
     'as_gray.R'
     'fine_alignment.R'
     'imagearray.R'
-    'img.matching-package.R'
+    'Rmonia-package.R'
     'register_images.R'
     'zzz.R'

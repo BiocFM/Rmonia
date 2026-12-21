@@ -14,4 +14,4 @@ importFrom(methods,
   setOldClass
 )
 importFrom(torch,torch_is_installed)
-useDynLib(img.matching, .registration = TRUE)
+useDynLib(Rmonia, .registration = TRUE)

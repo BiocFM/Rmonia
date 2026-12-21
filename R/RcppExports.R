@@ -2,10 +2,10 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 lantern_init_cpp <- function(lib_path) {
-    invisible(.Call(`_img_matching_lantern_init_cpp`, lib_path))
+    invisible(.Call(`_Rmonia_lantern_init_cpp`, lib_path))
 }
 
 registerimages_cpp <- function(image1, image2, parameters) {
-    .Call(`_img_matching_registerimages_cpp`, image1, image2, parameters)
+    .Call(`_Rmonia_registerimages_cpp`, image1, image2, parameters)
 }
 

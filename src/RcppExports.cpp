@@ -12,7 +12,7 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 
 // lantern_init_cpp
 void lantern_init_cpp(std::string lib_path);
-RcppExport SEXP _img_matching_lantern_init_cpp(SEXP lib_pathSEXP) {
+RcppExport SEXP _Rmonia_lantern_init_cpp(SEXP lib_pathSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< std::string >::type lib_path(lib_pathSEXP);
@@ -22,7 +22,7 @@ END_RCPP
 }
 // registerimages_cpp
 Rcpp::List registerimages_cpp(Rcpp::NumericVector image1, Rcpp::NumericVector image2, Rcpp::List parameters);
-RcppExport SEXP _img_matching_registerimages_cpp(SEXP image1SEXP, SEXP image2SEXP, SEXP parametersSEXP) {
+RcppExport SEXP _Rmonia_registerimages_cpp(SEXP image1SEXP, SEXP image2SEXP, SEXP parametersSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -35,12 +35,12 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_img_matching_lantern_init_cpp", (DL_FUNC) &_img_matching_lantern_init_cpp, 1},
-    {"_img_matching_registerimages_cpp", (DL_FUNC) &_img_matching_registerimages_cpp, 3},
+    {"_Rmonia_lantern_init_cpp", (DL_FUNC) &_Rmonia_lantern_init_cpp, 1},
+    {"_Rmonia_registerimages_cpp", (DL_FUNC) &_Rmonia_registerimages_cpp, 3},
     {NULL, NULL, 0}
 };
 
-RcppExport void R_init_img_matching(DllInfo *dll) {
+RcppExport void R_init_Rmonia(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }
