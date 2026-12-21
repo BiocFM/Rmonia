@@ -1,8 +1,8 @@
-# img.matching
+# Rmonia
 
-`img.matching` registers pairs of images in R. It estimates the
-geometric transformation that aligns a *moving* image to a *fixed* one,
-in two steps:
+`Rmonia` registers pairs of images in R. It estimates the geometric
+transformation that aligns a *moving* image to a *fixed* one, in two
+steps:
 
 1.  **Coarse alignment:** keypoints are matched with classical SIFT
     ([OpenCV](https://opencv.org)), learned
@@ -47,7 +47,7 @@ SimpleITK.foyer::install_simpleitk()
 
 ``` r
 
-library(img.matching)
+library(Rmonia)
 library(EBImage)
 ```
 
@@ -57,7 +57,7 @@ matrices, paths to tif or png files, or pyramidal
 
 ``` r
 
-moving <- readImage(system.file("extdata", "nuclei.tif", package = "img.matching"))
+moving <- readImage(system.file("extdata", "nuclei.tif", package = "Rmonia"))
 fixed <- rotate(moving, angle = 45)
 ```
 
@@ -113,5 +113,5 @@ refined <- bspline(aligned, reg$bspline_transformation)
 ```
 
 See
-[`vignette("imgmatching")`](https://biocfm.github.io/img.matching/articles/imgmatching.md)
+[`vignette("Rmonia")`](https://biocfm.github.io/img.matching/articles/Rmonia.md)
 for more details.

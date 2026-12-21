@@ -2,8 +2,8 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  imgmatching: imgmatching.html
-last_built: 2026-12-17T22:26Z
+  Rmonia: Rmonia.html
+last_built: 2026-12-21T15:19Z
 urls:
   reference: https://biocfm.github.io/img.matching/reference
   article: https://biocfm.github.io/img.matching/articles

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>A deep learning powered image registration tool • img.matching</title>
+<title>A deep learning powered image registration tool • Rmonia</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -19,7 +19,7 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="index.html">img.matching</a>
+    <a class="navbar-brand me-2" href="index.html">Rmonia</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
@@ -30,13 +30,8 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="articles/Rmonia.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/imgmatching.html">img.matching</a></li>
-  </ul>
-</li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -51,9 +46,9 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="imgmatching">img.matching<a class="anchor" aria-label="anchor" href="#imgmatching"></a>
+<div class="page-header"><h1 id="rmonia">Rmonia<a class="anchor" aria-label="anchor" href="#rmonia"></a>
 </h1></div>
-<p><code>img.matching</code> registers pairs of images in R. It estimates the geometric transformation that aligns a <em>moving</em> image to a <em>fixed</em> one, in two steps:</p>
+<p><code>Rmonia</code> registers pairs of images in R. It estimates the geometric transformation that aligns a <em>moving</em> image to a <em>fixed</em> one, in two steps:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Coarse alignment:</strong> keypoints are matched with classical SIFT (<a href="https://opencv.org" class="external-link">OpenCV</a>), learned <a href="https://arxiv.org/abs/1712.07629" class="external-link">SuperPoint</a> features, or the dense <a href="https://arxiv.org/abs/2305.15404" class="external-link">RoMa</a> matcher, and an affine transformation or homography is estimated from the matches. The deep learning models run on LibTorch through the <a href="https://torch.mlverse.org" class="external-link">torch</a> package.</li>
@@ -112,11 +107,11 @@
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/BiocFM/img.matching" class="external-link">img.matching</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/BiocFM/img.matching" class="external-link">Rmonia</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/aoles/EBImage" class="external-link">EBImage</a></span><span class="op">)</span></span></code></pre></div>
 <p><code>moving</code> and <code>fixed</code> can be EBImage <code>Image</code> objects, (height x width) matrices, paths to tif or png files, or pyramidal <a href="https://bioconductor.org/packages/ImageArray" class="external-link">ImageArray</a> objects.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">moving</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/EBImage/man/io.html" class="external-link">readImage</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"nuclei.tif"</span>, package <span class="op">=</span> <span class="st">"img.matching"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">moving</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/EBImage/man/io.html" class="external-link">readImage</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"nuclei.tif"</span>, package <span class="op">=</span> <span class="st">"Rmonia"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/EBImage/man/spatial.html" class="external-link">rotate</a></span><span class="op">(</span><span class="va">moving</span>, angle <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reg</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/register_images.html">register_images</a></span><span class="op">(</span>moving <span class="op">=</span> <span class="va">moving</span>,</span>
@@ -154,7 +149,7 @@
 <span><span class="va">aligned</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/EBImage/man/spatial.html" class="external-link">affine</a></span><span class="op">(</span><span class="va">moving</span>, m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">transformation</span><span class="op">)</span>,</span>
 <span>                  output.dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, filter <span class="op">=</span> <span class="st">"bilinear"</span><span class="op">)</span></span>
 <span><span class="va">refined</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bspline.html">bspline</a></span><span class="op">(</span><span class="va">aligned</span>, <span class="va">reg</span><span class="op">$</span><span class="va">bspline_transformation</span><span class="op">)</span></span></code></pre></div>
-<p>See <code><a href="articles/imgmatching.html">vignette("imgmatching")</a></code> for more details.</p>
+<p>See <code><a href="articles/Rmonia.html">vignette("Rmonia")</a></code> for more details.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -177,7 +172,7 @@
 <div class="citation">
 <h2 data-toc-skip>Citation</h2>
 <ul class="list-unstyled">
-<li><a href="authors.html#citation">Citing img.matching</a></li>
+<li><a href="authors.html#citation">Citing Rmonia</a></li>
 </ul>
 </div>
 

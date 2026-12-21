@@ -2,4 +2,4 @@
 
 ### All vignettes
 
-- [img.matching](https://biocfm.github.io/img.matching/articles/imgmatching.md):
+- [Rmonia](https://biocfm.github.io/img.matching/articles/Rmonia.md):
