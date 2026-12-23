@@ -34,10 +34,10 @@ Aligning images with `EBImage`.
 
 ``` r
 
-img_reg <- affine(x = moving,
-                   m = t(reg$transformation),
-                   output.dim = dim(fixed)[1:2], 
-                   filter = "bilinear")
+img_reg <- EBImage::affine(x = moving,
+                           m = t(reg$transformation),
+                           output.dim = dim(fixed)[1:2],
+                           filter = "bilinear")
 plot(img_reg)
 ```
 
@@ -98,6 +98,9 @@ img_reg <- ImageArray::affine(x = moving_pyr,
                               filter = "bilinear")
 plot(as.raster(img_reg))
 ```
+
+For large images stored as OME-Zarr, see
+[`vignette("omezarr")`](https://biocfm.github.io/img.matching/articles/omezarr.md).
 
 ## B-spline fine alignment
 

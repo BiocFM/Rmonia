@@ -30,6 +30,13 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/Rmonia.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="../articles/bspline.html">B-spline fine alignment of large images</a></li>
+    <li><a class="dropdown-item" href="../articles/omezarr.html">Aligning OME-Zarr images</a></li>
+  </ul>
+</li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -84,10 +91,10 @@
 <span>                       device <span class="op">=</span> <span class="st">"cpu"</span><span class="op">)</span></span></code></pre></div>
 <p>Aligning images with <code>EBImage</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">img_reg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/EBImage/man/spatial.html" class="external-link">affine</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">moving</span>,</span>
-<span>                   m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">transformation</span><span class="op">)</span>,</span>
-<span>                   output.dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, </span>
-<span>                   filter <span class="op">=</span> <span class="st">"bilinear"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">img_reg</span> <span class="op">&lt;-</span> <span class="fu">EBImage</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/EBImage/man/spatial.html" class="external-link">affine</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">moving</span>,</span>
+<span>                           m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">reg</span><span class="op">$</span><span class="va">transformation</span><span class="op">)</span>,</span>
+<span>                           output.dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>                           filter <span class="op">=</span> <span class="st">"bilinear"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">img_reg</span><span class="op">)</span></span></code></pre></div>
 <p>Using other devices.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -137,6 +144,8 @@ with:</p>
 <span>                              output.dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>,</span>
 <span>                              filter <span class="op">=</span> <span class="st">"bilinear"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/grDevices/as.raster.html" class="external-link">as.raster</a></span><span class="op">(</span><span class="va">img_reg</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For large images stored as OME-Zarr, see
+<code><a href="../articles/omezarr.html">vignette("omezarr")</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="b-spline-fine-alignment">B-spline fine alignment<a class="anchor" aria-label="anchor" href="#b-spline-fine-alignment"></a>

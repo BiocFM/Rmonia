@@ -23,6 +23,11 @@ alignment can be performed using a non-rigid B-spline registration
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/Rmonia.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/bspline.html">B-spline fine alignment of large images</a></li>
+    <li><a class="dropdown-item" href="../articles/omezarr.html">Aligning OME-Zarr images</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/BiocFM/img.matching/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -56,6 +61,7 @@ alignment can be performed using a non-rigid B-spline registration
 <span>  fine_alignment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"b-spline"</span><span class="op">)</span>,</span>
 <span>  max_keypoints <span class="op">=</span> <span class="fl">20000</span>,</span>
 <span>  input_size <span class="op">=</span> <span class="fl">2048</span>,</span>
+<span>  bspline_size <span class="op">=</span> <span class="fl">2048</span>,</span>
 <span>  level <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  model_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  device <span class="op">=</span> <span class="st">"cpu"</span>,</span>
@@ -118,6 +124,11 @@ other methods.</p></dd>
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>verbose</p></dd>
 
+
+<dt id="arg-b-spline">B-spline<a class="anchor" aria-label="anchor" href="#arg-b-spline"></a></dt>
+<dd><p>only: the size, in pixels of their longer side,
+of the images the B-spline transformation is fitted on (default 2048).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -140,6 +151,12 @@ several resolutions, its levels. Only one level of each image is loaded into
 memory and registered: for SIFT the one given by <code>level</code>; for SuperPoint and
 RoMa the one whose longer side is closest, on a log scale, to the size the
 detector shrinks images to (<code>input_size</code> for SuperPoint, 864 pixels for RoMa).</p>
+<p>If the 'Rcppz5' package was installed before Rmonia (it is used when
+Rmonia is built), a level stored in a local zarr store (e.g. written by
+<code>ImageArray::writeImageArray(format = "zarr")</code>) is read in C++ rather than in
+R. Levels with delayed operations on top (e.g. after
+<code><a href="https://rdrr.io/pkg/ImageArray/man/ImageArray-methods.html" class="external-link">ImageArray::crop()</a></code>), in memory or in HDF5 are read in R. Set
+<code>options(Rmonia.rcppz5 = FALSE)</code> to read zarr levels in R as well.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

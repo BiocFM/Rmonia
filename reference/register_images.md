@@ -16,6 +16,7 @@ register_images(
   fine_alignment = c("none", "b-spline"),
   max_keypoints = 20000,
   input_size = 2048,
+  bspline_size = 2048,
   level = NULL,
   model_path = NULL,
   device = "cpu",
@@ -78,6 +79,11 @@ register_images(
 
   verbose
 
+- B-spline:
+
+  only: the size, in pixels of their longer side, of the images the
+  B-spline transformation is fitted on (default 2048).
+
 ## Value
 
 A list with the transformations
@@ -100,3 +106,11 @@ is loaded into memory and registered: for SIFT the one given by `level`;
 for SuperPoint and RoMa the one whose longer side is closest, on a log
 scale, to the size the detector shrinks images to (`input_size` for
 SuperPoint, 864 pixels for RoMa).
+
+If the 'Rcppz5' package was installed before Rmonia (it is used when
+Rmonia is built), a level stored in a local zarr store (e.g. written by
+`ImageArray::writeImageArray(format = "zarr")`) is read in C++ rather
+than in R. Levels with delayed operations on top (e.g. after
+[`ImageArray::crop()`](https://rdrr.io/pkg/ImageArray/man/ImageArray-methods.html)),
+in memory or in HDF5 are read in R. Set `options(Rmonia.rcppz5 = FALSE)`
+to read zarr levels in R as well.
