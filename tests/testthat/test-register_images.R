@@ -48,6 +48,26 @@ register_sift <- function(moving, fixed) {
   A
 }
 
+test_that("the transformation is in the pixel convention of EBImage::affine()", {
+  # OpenCV's x' = 2 x (pixel centres at whole coordinates) sends the pixel centred
+  # at (2, 3) to (4, 6). Converted, EBImage::affine() does the same: the bright
+  # pixel at [3, 4] (1-based) lands, whole, on [5, 7]
+  A <- .shift_pixel_centres(cbind(2 * diag(2), 0), 0.5)
+  x <- matrix(0, 12, 12)
+  x[3, 4] <- 1
+  w <- EBImage::imageData(EBImage::affine(EBImage::Image(x), m = t(A), output.dim = c(12, 12),
+                                          filter = "bilinear"))
+  expect_equal(which(w == max(w), arr.ind = TRUE, useNames = FALSE), matrix(c(5, 7), 1))
+  expect_equal(max(w), 1)
+
+  # and back, for affine and homography matrices
+  B <- rbind(c(0.9, -0.3, 12), c(0.25, 1.1, -7))
+  expect_equal(.shift_pixel_centres(.shift_pixel_centres(B, 0.5), -0.5), B)
+  H <- rbind(B, c(1e-4, -2e-4, 1))
+  expect_equal(.shift_pixel_centres(.shift_pixel_centres(H, 0.5), -0.5), H)
+  expect_equal(.shift_pixel_centres(matrix(numeric(0), 0, 0), 0.5), matrix(numeric(0), 0, 0))
+})
+
 test_that("the transformation is in (x = column, y = row) coordinates", {
   A <- register_sift(moving_ns, fixed_ns)
   expect_equal(rotation_degrees(A), 30, tolerance = 0.03)

@@ -7,7 +7,8 @@ skip_if_no_simpleitk()
 # improve.
 fixed <- nuclei_image()[1:360, 1:240]
 moving <- EBImage::Image(deform_image(EBImage::imageData(fixed)))
-fit <- .bspline_alignment(moving, fixed)
+fit <- .bspline_alignment(.sitk_gray(EBImage::imageData(moving)),
+                          .sitk_gray(EBImage::imageData(fixed)))
 
 # mean absolute difference between two images
 mad <- function(a, b) mean(abs(EBImage::imageData(a) - EBImage::imageData(b)))

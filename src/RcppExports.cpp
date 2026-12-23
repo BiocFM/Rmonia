@@ -21,15 +21,25 @@ BEGIN_RCPP
 END_RCPP
 }
 // registerimages_cpp
-Rcpp::List registerimages_cpp(Rcpp::NumericVector image1, Rcpp::NumericVector image2, Rcpp::List parameters);
+Rcpp::List registerimages_cpp(SEXP image1, SEXP image2, Rcpp::List parameters);
 RcppExport SEXP _Rmonia_registerimages_cpp(SEXP image1SEXP, SEXP image2SEXP, SEXP parametersSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type image1(image1SEXP);
-    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type image2(image2SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type image1(image1SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type image2(image2SEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type parameters(parametersSEXP);
     rcpp_result_gen = Rcpp::wrap(registerimages_cpp(image1, image2, parameters));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rcppz5_built_cpp
+bool rcppz5_built_cpp();
+RcppExport SEXP _Rmonia_rcppz5_built_cpp() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(rcppz5_built_cpp());
     return rcpp_result_gen;
 END_RCPP
 }
@@ -37,6 +47,7 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_Rmonia_lantern_init_cpp", (DL_FUNC) &_Rmonia_lantern_init_cpp, 1},
     {"_Rmonia_registerimages_cpp", (DL_FUNC) &_Rmonia_registerimages_cpp, 3},
+    {"_Rmonia_rcppz5_built_cpp", (DL_FUNC) &_Rmonia_rcppz5_built_cpp, 0},
     {NULL, NULL, 0}
 };
 

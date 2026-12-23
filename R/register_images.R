@@ -20,6 +20,8 @@
 #' @param input_size SuperPoint only: images whose longer side is larger than
 #'   this are shrunk to it before detection (default 2048). Ignored, with a
 #'   warning, for the other detectors.
+#' @param B-spline only: the size, in pixels of their longer side,
+#'  of the images the B-spline transformation is fitted on (default 2048).
 #' @param level The level of `ImageArray` inputs to register, one
 #'   number for both images or two, `c(moving, fixed)`. Defaults to 1, the full
 #'   resolution. The `level` argument is used for SIFT only, and ignored for
@@ -44,6 +46,13 @@
 #' RoMa the one whose longer side is closest, on a log scale, to the size the
 #' detector shrinks images to (`input_size` for SuperPoint, 864 pixels for RoMa).
 #'
+#' If the 'Rcppz5' package was installed before Rmonia (it is used when
+#' Rmonia is built), a level stored in a local zarr store (e.g. written by
+#' `ImageArray::writeImageArray(format = "zarr")`) is read in C++ rather than in
+#' R. Levels with delayed operations on top (e.g. after
+#' `ImageArray::crop()`), in memory or in HDF5 are read in R. Set
+#' `options(Rmonia.rcppz5 = FALSE)` to read zarr levels in R as well.
+#'
 #' @importFrom hfhub hub_download
 #'
 #' @return A list with the transformations
@@ -55,6 +64,7 @@ register_images <- function(moving, fixed,
                             fine_alignment = c("none", "b-spline"),
                             max_keypoints = 20000,
                             input_size = 2048,
+                            bspline_size = 2048,
                             level = NULL,
                             model_path = NULL,
                             device = "cpu",
@@ -71,6 +81,16 @@ register_images <- function(moving, fixed,
             call. = FALSE)
   }
 
+  # bspline_size only applies to the B-spline step
+  if (fine_alignment != "b-spline" && !missing(bspline_size)) {
+    warning("bspline_size only applies to fine_alignment = \"b-spline\"; it is ignored.",
+            call. = FALSE)
+  }
+  if (!is.numeric(bspline_size) || length(bspline_size) != 1L || is.na(bspline_size) ||
+      bspline_size < 1) {
+    stop("'bspline_size' must be a single positive number of pixels.", call. = FALSE)
+  }
+
   # the level to register of ImageArray inputs (NA for other inputs)
   level <- .choose_levels(list(moving = moving, fixed = fixed), detector,
                           level = level, input_size = input_size)
@@ -83,20 +103,13 @@ register_images <- function(moving, fixed,
            "not a homography. Use transformation = \"affine\".", call. = FALSE)
     }
 
-    # the B-spline step runs on the registered images, so they must be full size
-    if (any(level > 1L, na.rm = TRUE)) {
-      stop("fine_alignment = \"b-spline\" needs level 1 of ImageArray inputs, but ",
-           "level ", max(level, na.rm = TRUE), " is registered. Use ",
-           "detector = \"sift\" with level = 1.", call. = FALSE)
-    }
-
     # check SimpleITK
     .check_simpleitk()
   }
 
-  # convert to grayscale ('level' is used by ImageArray inputs, ignored by others)
-  imgm <- as_gray(moving, level = level[["moving"]])
-  imgf <- as_gray(fixed, level = level[["fixed"]])
+  # parse image data
+  imgm <- .as_image_data(moving, level = level[["moving"]])
+  imgf <- .as_image_data(fixed, level = level[["fixed"]])
 
   # show method
   show_result <- function(name, res) {
@@ -154,18 +167,32 @@ register_images <- function(moving, fixed,
     }
     res$level <- level
   }
+
+  # in the pixel convention of EBImage::affine(), which users apply it with
+  res$transformation <- .shift_pixel_centres(res$transformation, 0.5)
   show_result(c(sift = "SIFT", superpoint = "SuperPoint", roma = "RoMa")[[detector]], res)
 
+  # fitted at about bspline_size pixels, for the full-resolution images
   if (fine_alignment == "b-spline") {
-    coarse <- EBImage::affine(x = EBImage::Image(t(imgm)),
-                              m = t(res$transformation),
-                              output.dim = rev(dim(imgf)), filter = "bilinear")
-
-    message("Running B-spline fine alignment with SimpleITK (Elastix) ...")
-    bspline_transformation <- .bspline_alignment(moving = coarse,
-                                                 fixed = EBImage::Image(t(imgf)),
-                                                 verbose = verbose)
-    res$bspline_transformation <- bspline_transformation$transformation
+    res$bspline_transformation <- .bspline_registration(
+      images = list(moving = moving, fixed = fixed),
+      pixels = list(moving = imgm, fixed = imgf),
+      level = level, A = res$transformation, size = bspline_size, verbose = verbose)
   }
   invisible(res)
+}
+
+# OpenCV, which estimates the coarse transformation, puts pixel centres at whole
+# coordinates (0, 1, ...); EBImage::affine(), which users apply it with, at half
+# ones (0.5, 1.5, ...: pixel i covers [i - 1, i]). A transformation (2 x 3 affine
+# or 3 x 3 homography) from the first convention to the second (shift = 0.5), or
+# back (shift = -0.5).
+#' @noRd
+.shift_pixel_centres <- function(A, shift) {
+  if (length(A) == 0L) return(A)                 # empty when RANSAC failed
+  affine <- nrow(A) == 2L
+  H <- if (affine) rbind(A, c(0, 0, 1)) else A
+  C <- rbind(c(1, 0, shift), c(0, 1, shift), c(0, 0, 1))
+  H <- C %*% H %*% solve(C)
+  if (affine) H[1:2, , drop = FALSE] else H / H[3, 3]
 }

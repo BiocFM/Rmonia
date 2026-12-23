@@ -1,2 +1,5 @@
 *.pt
 *.html
+*.ome.tif
+*.ome.zarr
+*.ome.zarr.zip

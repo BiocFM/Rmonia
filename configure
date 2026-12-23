@@ -76,6 +76,21 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
+# ---------------------------------------------------------------------------
+# Part 2: Rcppz5 (optional)
+# ---------------------------------------------------------------------------
+# Rcppz5 is only suggested, so it is not in LinkingTo: if it is installed, its
+# include directory is added here, and src/zarr.cpp finds <Rcppz5/c_api.h> with
+# __has_include to read zarr-backed ImageArray levels in C++. Without it, they
+# are read in R.
+RCPPZ5_INCLUDE=`"${R_HOME}/bin/Rscript" -e 'cat(system.file("include", package = "Rcppz5"))' 2>/dev/null`
+if [ -n "$RCPPZ5_INCLUDE" ] && [ -f "$RCPPZ5_INCLUDE/Rcppz5/c_api.h" ]; then
+  echo "Found Rcppz5: zarr-backed ImageArray levels will be read in C++"
+  PKG_CFLAGS="$PKG_CFLAGS -I'$RCPPZ5_INCLUDE'"
+else
+  echo "Rcppz5 is not installed: zarr-backed ImageArray levels will be read in R"
+fi
+
 # Write to Makevars
 sed -e "s|@cflags@|$PKG_CFLAGS|" -e "s|@libs@|$PKG_LIBS|" src/Makevars.in > src/Makevars
 

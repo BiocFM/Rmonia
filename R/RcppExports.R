@@ -9,3 +9,7 @@ registerimages_cpp <- function(image1, image2, parameters) {
     .Call(`_Rmonia_registerimages_cpp`, image1, image2, parameters)
 }
 
+rcppz5_built_cpp <- function() {
+    .Call(`_Rmonia_rcppz5_built_cpp`)
+}
+

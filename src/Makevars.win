@@ -30,9 +30,19 @@ OPENCV_LIBS = \
 endif
 
 # ---------------------------------------------------------------------------
+# Part 2: Rcppz5 (optional)
+# ---------------------------------------------------------------------------
+# As in configure: if Rcppz5 is installed, add its include directory, so that
+# src/zarr.cpp finds <Rcppz5/c_api.h> (Rcppz5 is only suggested, not LinkingTo).
+RCPPZ5_INCLUDE := $(shell "$(R_HOME)/bin$(R_ARCH_BIN)/Rscript.exe" -e "cat(system.file('include', package = 'Rcppz5'))")
+ifneq ($(RCPPZ5_INCLUDE),)
+RCPPZ5_CFLAGS = -I"$(RCPPZ5_INCLUDE)"
+endif
+
+# ---------------------------------------------------------------------------
 # Combine
 # ---------------------------------------------------------------------------
-PKG_CPPFLAGS = $(OPENCV_CFLAGS)
+PKG_CPPFLAGS = $(OPENCV_CFLAGS) $(RCPPZ5_CFLAGS)
 PKG_LIBS = $(OPENCV_LIBS)
 
 ifdef RWINLIB

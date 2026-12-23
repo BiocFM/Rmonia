@@ -30,16 +30,18 @@ LinkingTo:
     Rcpp,
     torch
 Imports: 
-    methods,
     EBImage,
+    hfhub,
+    methods,
     Rcpp,
-    torch,
-    hfhub
+    torch
 Suggests:
-    png,
+    BiocFileCache,
     ijtiff,
     ImageArray,
     knitr,
+    png,
+    Rcppz5,
     rmarkdown,
     SimpleITK,
     SimpleITK.foyer,
@@ -48,12 +50,13 @@ biocViews:
 URL: https://github.com/BiocFM/img.matching, https://biocfm.github.io/img.matching/
 BugReports: https://github.com/BiocFM/img.matching/issues
 VignetteBuilder: knitr
-Additional_repositories: https://simpleitk.r-universe.dev
+Additional_repositories: https://simpleitk.r-universe.dev,
+    https://bimsbbioinfo.r-universe.dev
 Config/roxygen2/version: 8.1.2
 Collate: 
     'AllGenerics.R'
     'RcppExports.R'
-    'as_gray.R'
+    'as_image_data.R'
     'fine_alignment.R'
     'imagearray.R'
     'Rmonia-package.R'

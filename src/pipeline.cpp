@@ -5,6 +5,7 @@
 
 #include "superpoint.h"
 #include "roma.h"
+#include "zarr.h"
 #include <Rcpp.h>
 
 #include <chrono>
@@ -68,6 +69,18 @@ static cv::Mat toGray(const cv::Mat& img)
     return gray;
 }
 
+// The pixels of an image from R: a matrix or (height x width x channels) array,
+// or a level of a zarr-backed ImageArray, given as list(path, axes) and read here.
+static cv::Mat loadImage(SEXP image, const char* name)
+{
+    if (TYPEOF(image) == VECSXP) {
+        const Rcpp::List zarr(image);
+        return readZarrLevel(Rcpp::as<std::string>(zarr["path"]),
+                             Rcpp::as<std::vector<std::string>>(zarr["axes"]), name);
+    }
+    return rmatToMat(Rcpp::NumericVector(image), name);
+}
+
 // Min-max scale to 0..255 and convert to 8 bit).
 static cv::Mat toUint8(const cv::Mat& f)
 {
@@ -76,14 +89,15 @@ static cv::Mat toUint8(const cv::Mat& f)
     return u8;
 }
 
+// Single-channel cv::Mat -> R matrix. R is column-major, so the transposed Mat
+// is converted straight into the matrix's memory.
 static Rcpp::NumericMatrix matToRmat(const cv::Mat& m)
 {
-    cv::Mat d;
-    m.convertTo(d, CV_64F);
-    Rcpp::NumericMatrix out(d.rows, d.cols);
-    for (int r = 0; r < d.rows; ++r)
-        for (int c = 0; c < d.cols; ++c)
-            out(r, c) = d.at<double>(r, c);
+    Rcpp::NumericMatrix out(m.rows, m.cols);
+    if (m.empty()) return out;
+    cv::Mat t, columns(m.cols, m.rows, CV_64F, out.begin());
+    cv::transpose(m, t);
+    t.convertTo(columns, CV_64F);
     return out;
 }
 
@@ -215,12 +229,8 @@ static cv::Mat estimateAffineRANSAC(const std::vector<cv::KeyPoint>& kp1,
 // ---------------------------------------------------------------------------
 
 // [[Rcpp::export]]
-Rcpp::List registerimages_cpp(Rcpp::NumericVector image1,
-                              Rcpp::NumericVector image2,
-                              Rcpp::List parameters)
+Rcpp::List registerimages_cpp(SEXP image1, SEXP image2, Rcpp::List parameters)
 {
-    const auto t0 = std::chrono::steady_clock::now();
-
     // --- parameters -------------------------------------------------------
     const std::string detection = getString(parameters, "detection", "SIFT");
     const std::string matching  = getString(parameters, "matching", "FLANN");
@@ -260,8 +270,11 @@ Rcpp::List registerimages_cpp(Rcpp::NumericVector image1,
     ransac_params.ransac_maxIters        = static_cast<int>(getNumber(parameters, "ransac_max_iters", ransac_params.ransac_maxIters));
 
     // --- images -----------------------------------------------------------
-    const cv::Mat img1 = toGray(rmatToMat(image1, "image1"));
-    const cv::Mat img2 = toGray(rmatToMat(image2, "image2"));
+    const cv::Mat img1 = toGray(loadImage(image1, "image1"));
+    const cv::Mat img2 = toGray(loadImage(image2, "image2"));
+
+    // the runtime is that of the registration, not of reading the images
+    const auto t0 = std::chrono::steady_clock::now();
 
     // --- detection (declared here so they exist after the if/else) ----------
     std::vector<cv::KeyPoint> kp1, kp2;
